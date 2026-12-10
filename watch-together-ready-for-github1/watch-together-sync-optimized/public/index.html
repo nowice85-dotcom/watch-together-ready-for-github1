@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202225">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Watch Together">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <title>Watch Together | مشاهدة جماعية</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="entry" class="entry-wrap">
+    <div class="entry-card">
+      <div class="brand-mark">▶</div>
+      <h1>Watch Together</h1>
+      <p class="muted">غرفتك الخاصة لمشاهدة المسلسلات مع الأصدقاء</p>
+      <label>اسمك</label>
+      <input id="nameInput" maxlength="28" placeholder="اكتب اسمك">
+      <label>اسم الجلسة (لإنشاء غرفة)</label>
+      <input id="titleInput" maxlength="80" placeholder="سهرة المسلسل">
+      <button id="createBtn" class="primary wide">＋ إنشاء غرفة جديدة</button>
+      <div class="or">أو انضم إلى غرفة</div>
+      <div class="join-line">
+        <input id="codeInput" placeholder="رمز الغرفة" maxlength="8">
+        <button id="joinBtn" class="secondary">دخول</button>
+      </div>
+      <p id="entryError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="server-rail">
+      <div class="rail-logo">▶</div>
+      <div class="rail-divider"></div>
+      <div class="rail-room active">🎬</div>
+      <div class="rail-add">＋</div>
+    </aside>
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div><strong>Watch Together</strong><small>مساحة المشاهدة</small></div>
+        <span class="status-dot"></span>
+      </div>
+      <div class="side-label">الغرفة الحالية</div>
+      <div class="room-chip"><span>🔊</span><span id="sideRoomName">جلسة مشاهدة</span></div>
+      <div class="side-label episode-label">قائمة الحلقات</div>
+      <div id="episodeList" class="episode-list"></div>
+      <div id="hostPlaylist" class="host-playlist hidden">
+        <div class="side-label">إضافة حلقة (للمسؤول)</div>
+        <input id="episodeName" placeholder="اسم الحلقة">
+        <input id="episodeUrl" placeholder="رابط YouTube أو Google Drive أو MP4 / WebM">
+        <button id="addEpisodeBtn" class="primary wide">إضافة رابط للقائمة</button>
+        <input id="localVideoInput" type="file" accept="video/*,.mp4,.webm,.ogg,.mov,.m4v" hidden>
+        <button id="chooseLocalVideoBtn" class="secondary wide">📁 اختيار فيديو من جهازي</button>
+        <p class="muted" style="font-size:11px;line-height:1.6">الفيديو يُبث مباشرة من جهاز المسؤول للموجودين، ولا يُرفع إلى الموقع.</p>
+        <button id="closeRoomBtn" class="danger wide">إغلاق الغرفة للجميع</button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="avatar">👤</div>
+        <div class="user-meta"><strong id="myName">ضيف</strong><small id="myRole">مشاهد</small></div>
+        <button id="copyInviteBtn" class="icon-btn" title="نسخ رابط الدعوة">🔗</button>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div><span class="hash">#</span><strong id="topRoomTitle">جلسة مشاهدة</strong><span class="muted top-sub">・ مشاهدة جماعية مباشرة</span></div>
+        <div class="top-actions">
+          <span class="live-pill"><i></i> LIVE</span>
+          <button id="inviteBtn" class="secondary small">دعوة الأصدقاء</button>
+          <button id="leaveRoomBtn" class="secondary small hidden" type="button">مغادرة الغرفة</button>
+        </div>
+      </header>
+
+      <div class="content-grid">
+        <section class="watch-column">
+          <div class="video-shell">
+            <div class="video-heading">
+              <div><span class="eyebrow">يُعرض الآن</span><h2 id="nowTitle">لم تتم إضافة حلقة بعد</h2></div>
+              <span id="hostBadge" class="host-badge">المسؤول</span>
+            </div>
+            <video id="video" playsinline preload="metadata"></video>
+            <button id="enablePlaybackBtn" class="secondary wide hidden" type="button">اضغط هنا لتفعيل تشغيل الفيديو</button>
+            <div id="ytWrap" class="hidden"><div id="youtubePlayer"></div></div>
+            <div id="driveWrap" class="hidden"></div>
+            <div id="mobilePlayerControls" class="mobile-player-controls" aria-label="أدوات مشغل الفيديو">
+              <div class="volume-control">
+                <button id="volumeDownBtn" class="player-control-btn" type="button" aria-label="خفض الصوت">−</button>
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت">
+                <button id="volumeUpBtn" class="player-control-btn" type="button" aria-label="رفع الصوت">+</button>
+                <span id="volumeValue" class="volume-value">100%</span>
+              </div>
+              <button id="fullscreenBtn" class="player-control-btn fullscreen-btn" type="button">⛶ ملء الشاشة</button>
+            </div>
+            <div class="player-note" id="playerNote">المسؤول يختار الحلقة ويتحكم بتشغيلها لجميع الموجودين.</div>
+          </div>
+          <div class="voice-bar">
+            <div class="voice-info"><span class="voice-icon">🎙</span><div><strong>الصوت الجماعي</strong><small id="voiceStatus">الميكروفون مغلق</small></div></div>
+            <div class="voice-actions">
+              <button id="micBtn" class="secondary" type="button">🎙 تشغيل المايك</button>
+              <button id="leaveVoiceBtn" class="icon-btn" type="button" title="إيقاف المايك">⏹</button>
+            </div>
+          </div>
+          <div class="participants-panel">
+            <div class="section-title"><strong>الموجودون في الغرفة</strong><span id="memberCount">0</span></div>
+            <div id="participants" class="participants"></div>
+            <p class="muted admin-hint">المسؤول يستطيع طرد الأعضاء من هنا.</p>
+          </div>
+        </section>
+
+        <aside class="chat-panel">
+          <div class="chat-head"><div><strong>💬 الدردشة</strong><small>تحدث مع الموجودين</small></div><span class="online-dot"></span></div>
+          <div id="messages" class="messages">
+            <div class="welcome-msg">أهلاً بك في الغرفة 👋<br>ابدأ المحادثة مع أصدقائك.</div>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" maxlength="500" placeholder="اكتب رسالة..." autocomplete="off">
+            <button class="send-btn" aria-label="إرسال">➤</button>
+          </form>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+  <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(() => {}));</script>
+</body>
+</html>
